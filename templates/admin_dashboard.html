@@ -1,0 +1,30 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Admin Dashboard</h4>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+</div>
+<p>Welcome, <strong>{{ session.admin_name }}</strong>!</p>
+
+<div class="card mb-3">
+    <div class="card-header">Manual Voter Bypass</div>
+    <div class="card-body">
+        <form action="{{ url_for('admin_bypass') }}" method="POST">
+            <div class="mb-2">
+                <label for="voter_id" class="form-label">Voter ID</label>
+                <input type="text" class="form-control" name="voter_id" required>
+            </div>
+            <div class="mb-2">
+                <label for="reason" class="form-label">Reason for Bypass</label>
+                <textarea class="form-control" name="reason" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-warning">Approve & Trigger Ballot</button>
+        </form>
+    </div>
+</div>
+
+<div class="list-group">
+    <a href="{{ url_for('turnout') }}" class="list-group-item list-group-item-action">📊 View Live Turnout Statistics</a>
+    <a href="{{ url_for('audit_log') }}" class="list-group-item list-group-item-action">📖 View Audit Log</a>
+</div>
+{% endblock %}

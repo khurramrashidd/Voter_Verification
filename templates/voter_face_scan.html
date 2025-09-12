@@ -1,0 +1,68 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="face-scan-container">
+    <h4>Face Verification</h4>
+    <p class="text-muted">Welcome, <strong>{{ voter.name }}</strong>. Please look at the camera.</p>
+    
+    <div id="webcam-container">
+        <video id="webcam-feed" autoplay playsinline></video>
+    </div>
+
+    <div id="scan-status" class="processing mb-3"></div>
+    <div class="spinner-border text-primary" role="status">
+        <span class="visually-hidden">Loading...</span>
+    </div>
+
+    <div class="d-grid gap-2 col-md-8 mx-auto mt-3">
+        <button id="start-scan-btn" class="btn btn-success">📷 Start Scan</button>
+    </div>
+</div>
+
+<script>
+    const startScanBtn = document.getElementById('start-scan-btn');
+    const webcamContainer = document.getElementById('webcam-container');
+    const videoElement = document.getElementById('webcam-feed');
+    const scanStatus = document.getElementById('scan-status');
+    const spinner = document.querySelector('.spinner-border');
+
+    let activeStream = null;
+
+    startScanBtn.addEventListener('click', async () => {
+        startScanBtn.disabled = true;
+        scanStatus.textContent = 'Requesting camera access...';
+
+        try {
+            // 1. Get camera access
+            const stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+            activeStream = stream;
+            webcamContainer.style.display = 'block';
+            videoElement.srcObject = stream;
+
+            // 2. Simulate scanning
+            scanStatus.textContent = 'Analyzing...';
+            spinner.style.display = 'inline-block';
+
+            setTimeout(() => {
+                // 3. Stop camera
+                if (activeStream) {
+                    activeStream.getTracks().forEach(track => track.stop());
+                }
+                spinner.style.display = 'none';
+                scanStatus.className = 'success';
+                scanStatus.textContent = '✅ Analysis Complete! Redirecting...';
+
+                // 4. Redirect to next step after a short delay
+                setTimeout(() => {
+                    window.location.href = `/voter/verify/{{ voter.user_id }}`;
+                }, 1500);
+
+            }, 4000); // Simulate a 4-second scan
+
+        } catch (error) {
+            console.error("Webcam error:", error);
+            scanStatus.textContent = '❌ Camera access denied or not available.';
+            startScanBtn.disabled = false;
+        }
+    });
+</script>
+{% endblock %}

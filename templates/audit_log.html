@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h4>📖 Admin Action Audit Log</h4>
+<table class="table table-striped table-bordered">
+    <thead class="table-dark">
+        <tr>
+            <th>Timestamp</th>
+            <th>Admin ID</th>
+            <th>Voter ID</th>
+            <th>Action</th>
+            <th>Reason</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% if logs %}
+            {% for log in logs %}
+            <tr>
+                <td>{{ log.timestamp }}</td>
+                <td>{{ log.admin_id }}</td>
+                <td>{{ log.voter_id }}</td>
+                <td>{{ log.action_type }}</td>
+                <td>{{ log.reason }}</td>
+            </tr>
+            {% endfor %}
+        {% else %}
+            <tr>
+                <td colspan="5" class="text-center">No admin actions recorded yet.</td>
+            </tr>
+        {% endif %}
+    </tbody>
+</table>
+<div class="text-center mt-3">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+{% endblock %}

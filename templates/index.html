@@ -1,0 +1,10 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="text-center">
+    <h3>Welcome! Please select your portal.</h3>
+    <div class="d-grid gap-3 col-6 mx-auto mt-4">
+        <a href="{{ url_for('voter_login') }}" class="btn btn-primary btn-lg">Voter Portal</a>
+        <a href="{{ url_for('admin_login') }}" class="btn btn-secondary btn-lg">Officer/Admin Portal</a>
+    </div>
+</div>
+{% endblock %}

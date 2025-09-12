@@ -1,0 +1,379 @@
+/* --- Global Styles & Theme --- */
+:root {
+    --primary-color: #0d6efd;
+    --primary-light: #e7f0fe;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --light-bg: #f8f9fa;
+    --white: #ffffff;
+    --border-radius-md: 0.5rem;
+    --border-radius-lg: 0.8rem;
+    --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #eef2f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+/* --- Main Card & Layout --- */
+.main-container {
+    max-width: 800px;
+    width: 100%;
+}
+.card {
+    border: none;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+.card-header, .card-footer {
+    background-color: var(--white);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.5rem;
+}
+.card-header h2 {
+    margin: 0;
+    color: var(--primary-color);
+    font-weight: 700;
+}
+.card-body {
+    padding: 2rem;
+}
+
+/* --- Buttons --- */
+.btn {
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease-in-out;
+    border: none;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+.btn-primary {
+    background-color: var(--primary-color);
+}
+.btn-lg {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* --- Forms --- */
+.form-control {
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem;
+    border: 1px solid #ced4da;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* --- Alerts --- */
+.alert {
+    border-radius: var(--border-radius-md);
+    border-left: 5px solid;
+    padding: 1.25rem;
+}
+.alert-success { border-color: var(--success-color); }
+.alert-danger { border-color: var(--danger-color); }
+.alert-warning { border-color: var(--warning-color); }
+.alert-info { border-color: var(--primary-color); }
+
+/* --- Specific Page Styling --- */
+
+/* Vote Page: Candidate Selection */
+.list-group-item {
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    border-radius: var(--border-radius-md) !important;
+    margin-bottom: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+.list-group-item:hover, .list-group-item input:checked + strong {
+    background-color: var(--primary-light);
+    border-color: var(--primary-color);
+}
+.list-group-item strong {
+    transition: color 0.2s ease;
+}
+.list-group-item input:checked + strong {
+    color: var(--primary-color);
+}
+
+/* Face Scan Page */
+.face-scan-container {
+    text-align: center;
+}
+#webcam-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 1.5rem auto;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    background: #000;
+    box-shadow: var(--shadow-sm);
+    display: none; /* Initially hidden */
+}
+#webcam-feed {
+    width: 100%;
+    transform: scaleX(-1); /* Mirror effect */
+}
+#scan-status {
+    font-weight: 600;
+    height: 2rem;
+    font-size: 1.1rem;
+}
+.processing { color: #f57c00; }
+.success { color: var(--success-color); }
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.spinner-border {
+    display: none; /* Hidden by default */
+}
+```
+
+---
+### ### `templates/layout.html` (Updated)
+```html
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>AI-Powered Voting System</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <main class="main-container">
+        <div class="card">
+            <div class="card-header text-center">
+                <h2>🗳️ Secure Voting System MVP</h2>
+            </div>
+            <div class="card-body">
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                  {% if messages %}
+                    {% for category, message in messages %}
+                      <div class="alert alert-{{ category }}" role="alert">
+                        {{ message }}
+                      </div>
+                    {% endfor %}
+                  {% endif %}
+                {% endwith %}
+                {% block content %}{% endblock %}
+            </div>
+        </div>
+    </main>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  </body>
+</html>
+```
+
+### ### `templates/index.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<div class="text-center">
+    <h3 class="mb-4">Welcome to the Digital Polling Booth</h3>
+    <p class="text-muted mb-4">Please select your portal to proceed.</p>
+    <div class="d-grid gap-3 col-md-8 mx-auto">
+        <a href="{{ url_for('voter_login') }}" class="btn btn-primary btn-lg">👤 Voter Portal</a>
+        <a href="{{ url_for('admin_login') }}" class="btn btn-secondary btn-lg">👮 Officer / Admin Portal</a>
+    </div>
+</div>
+{% endblock %}
+```
+
+### ### `templates/voter_login.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="mb-4 text-center">Voter Identification</h4>
+<form method="POST" class="col-md-10 mx-auto">
+    <div class="mb-3">
+        <label for="voter_id" class="form-label">Enter Your Voter ID</label>
+        <input type="text" class="form-control" id="voter_id" name="voter_id" required placeholder="e.g., BHR1234567" autofocus>
+    </div>
+    <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary">Proceed to Face Verification</button>
+    </div>
+    <div class="text-center mt-3">
+        <a href="{{ url_for('index') }}" class="btn btn-link">Back to Home</a>
+    </div>
+</form>
+{% endblock %}
+
+/* --- Global Styles & Theme --- */
+:root {
+    --primary-color: #0d6efd;
+    --primary-light: #e7f0fe;
+    --secondary-color: #6c757d;
+    --success-color: #198754;
+    --danger-color: #dc3545;
+    --light-bg: #f8f9fa;
+    --white: #ffffff;
+    --border-radius-md: 0.5rem;
+    --border-radius-lg: 0.8rem;
+    --shadow-sm: 0 4px 15px rgba(0, 0, 0, 0.06);
+    --shadow-md: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: #eef2f3;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    padding: 1rem;
+}
+
+/* --- Main Card & Layout --- */
+.main-container {
+    max-width: 800px;
+    width: 100%;
+}
+.card {
+    border: none;
+    border-radius: var(--border-radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
+}
+.card-header, .card-footer {
+    background-color: var(--white);
+    border-bottom: 1px solid #dee2e6;
+    padding: 1.5rem;
+}
+.card-header h2 {
+    margin: 0;
+    color: var(--primary-color);
+    font-weight: 700;
+}
+.card-body {
+    padding: 2rem;
+}
+
+/* --- Buttons --- */
+.btn {
+    border-radius: var(--border-radius-md);
+    font-weight: 500;
+    padding: 0.75rem 1.5rem;
+    transition: all 0.2s ease-in-out;
+    border: none;
+}
+.btn:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-sm);
+}
+.btn-primary {
+    background-color: var(--primary-color);
+}
+.btn-lg {
+    padding: 1rem 2rem;
+    font-size: 1.1rem;
+}
+
+/* --- Forms --- */
+.form-control {
+    border-radius: var(--border-radius-md);
+    padding: 0.9rem;
+    border: 1px solid #ced4da;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.form-control:focus {
+    border-color: var(--primary-color);
+    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+}
+.form-label {
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+}
+
+/* --- Alerts --- */
+.alert {
+    border-radius: var(--border-radius-md);
+    border-left: 5px solid;
+    padding: 1.25rem;
+}
+.alert-success { border-color: var(--success-color); }
+.alert-danger { border-color: var(--danger-color); }
+.alert-warning { border-color: var(--warning-color); }
+.alert-info { border-color: var(--primary-color); }
+
+/* --- Specific Page Styling --- */
+
+/* Vote Page: Candidate Selection */
+.list-group-item {
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+    border-radius: var(--border-radius-md) !important;
+    margin-bottom: 0.5rem;
+    border: 1px solid #dee2e6;
+}
+.list-group-item:hover, .list-group-item input:checked + strong {
+    background-color: var(--primary-light);
+    border-color: var(--primary-color);
+}
+.list-group-item strong {
+    transition: color 0.2s ease;
+}
+.list-group-item input:checked + strong {
+    color: var(--primary-color);
+}
+
+/* Face Scan Page */
+.face-scan-container {
+    text-align: center;
+}
+#webcam-container {
+    width: 100%;
+    max-width: 400px;
+    margin: 1.5rem auto;
+    border-radius: var(--border-radius-lg);
+    overflow: hidden;
+    background: #000;
+    box-shadow: var(--shadow-sm);
+    display: none; /* Initially hidden */
+}
+#webcam-feed {
+    width: 100%;
+    transform: scaleX(-1); /* Mirror effect */
+}
+#scan-status {
+    font-weight: 600;
+    height: 2rem;
+    font-size: 1.1rem;
+}
+.processing { color: #f57c00; }
+.success { color: var(--success-color); }
+
+@keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+}
+.spinner-border {
+    display: none; /* Hidden by default */
+}

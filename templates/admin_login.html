@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="mb-3">👮 Officer/Admin Login</h4>
+<form method="POST">
+    <div class="mb-3">
+        <label for="admin_id" class="form-label">Enter Your Admin ID</label>
+        <input type="text" class="form-control" id="admin_id" name="admin_id" required placeholder="e.g., ADMIN001">
+    </div>
+    <button type="submit" class="btn btn-primary">Login</button>
+    <a href="{{ url_for('index') }}" class="btn btn-link">Back to Home</a>
+</form>
+{% endblock %}

@@ -1,0 +1,164 @@
+{% extends 'layout.html' %}
+{% block content %}
+<div class="alert alert-danger text-center">
+    <h4 class="alert-heading">🚨 Verification Alert!</h4>
+    <p>Hello, <strong>{{ voter.name }}</strong>. Our automated system could not verify your identity.</p>
+    <p><strong>Reason:</strong> Your identity status is '{{ voter.identity_status | replace('_', ' ') | title }}'.</p>
+    <hr>
+    <p class="mb-0">Please contact a polling officer for manual assistance.</p>
+</div>
+<div class="text-center mt-4">
+    <a href="{{ url_for('index') }}" class="btn btn-secondary">Return to Home</a>
+</div>
+{% endblock %}
+
+### ### `templates/vote.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="text-center">Digital Ballot</h4>
+<p class="text-center text-muted">Welcome, <strong>{{ voter.name }}</strong>! Please cast your vote below.</p>
+<form method="POST" class="mt-4">
+    <div class="list-group col-md-10 mx-auto">
+        {% for candidate in candidates %}
+        <label class="list-group-item d-flex align-items-center">
+            <input class="form-check-input me-3" type="radio" name="candidate_id" value="{{ candidate.candidate_id }}" required>
+            <strong>{{ candidate.name }}</strong>
+            <span class="ms-auto text-muted">{{ candidate.party }}</span>
+        </label>
+        {% endfor %}
+    </div>
+    <div class="d-grid mt-4 col-md-8 mx-auto">
+        <button type="submit" class="btn btn-success btn-lg">Cast My Vote</button>
+    </div>
+</form>
+{% endblock %}
+
+### ### `templates/confirmation.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<div class="alert alert-success text-center">
+    <h2 class="alert-heading">✅ Vote Cast Successfully!</h2>
+    <p>Your vote has been recorded securely and anonymously. Thank you for participating in the election!</p>
+</div>
+<div class="text-center mt-4">
+    <a href="{{ url_for('index') }}" class="btn btn-primary">Return to Home Page</a>
+</div>
+{% endblock %}
+
+### ### `templates/admin_login.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="mb-4 text-center">Officer / Admin Login</h4>
+<form method="POST" class="col-md-10 mx-auto">
+    <div class="mb-3">
+        <label for="admin_id" class="form-label">Admin ID</label>
+        <input type="text" class="form-control" id="admin_id" name="admin_id" required placeholder="e.g., ADMIN001" autofocus>
+    </div>
+    <div class="d-grid mt-4">
+        <button type="submit" class="btn btn-primary">Login</button>
+    </div>
+     <div class="text-center mt-3">
+        <a href="{{ url_for('index') }}" class="btn btn-link">Back to Home</a>
+    </div>
+</form>
+{% endblock %}
+
+### ### `templates/admin_dashboard.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h4>Admin Dashboard</h4>
+    <a href="{{ url_for('logout') }}" class="btn btn-danger btn-sm">Logout</a>
+</div>
+<p>Welcome, <strong>{{ session.admin_name }}</strong>!</p>
+
+<div class="card mb-4" style="box-shadow: none; border: 1px solid #dee2e6;">
+    <div class="card-header bg-light"><strong>Manual Voter Bypass</strong></div>
+    <div class="card-body">
+        <form action="{{ url_for('admin_bypass') }}" method="POST">
+            <div class="mb-3">
+                <label for="voter_id" class="form-label">Voter ID</label>
+                <input type="text" class="form-control" name="voter_id" required>
+            </div>
+            <div class="mb-3">
+                <label for="reason" class="form-label">Reason for Bypass</label>
+                <textarea class="form-control" name="reason" rows="2" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-warning">Approve & Trigger Ballot</button>
+        </form>
+    </div>
+</div>
+
+<div class="list-group">
+    <a href="{{ url_for('turnout') }}" class="list-group-item list-group-item-action">📊 View Live Turnout Statistics</a>
+    <a href="{{ url_for('audit_log') }}" class="list-group-item list-group-item-action">📖 View Audit Log</a>
+</div>
+{% endblock %}
+
+### ### `templates/turnout.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="text-center mb-4">📊 Live Turnout Statistics</h4>
+<ul class="list-group list-group-flush">
+    <li class="list-group-item d-flex justify-content-between align-items-center fs-5">
+        Total Registered Voters
+        <span class="badge bg-secondary rounded-pill fs-5">{{ total_voters }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center fs-5">
+        Votes Cast So Far
+        <span class="badge bg-primary rounded-pill fs-5">{{ voted_count }}</span>
+    </li>
+    <li class="list-group-item d-flex justify-content-between align-items-center fs-5">
+        <strong>Current Turnout</strong>
+        <span class="badge bg-success rounded-pill fs-5">{{ "%.2f"|format(turnout_percentage) }}%</span>
+    </li>
+</ul>
+<div class="text-center mt-4">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}
+
+### ### `templates/audit_log.html` (Updated)
+```html
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="text-center mb-4">📖 Admin Action Audit Log</h4>
+<div class="table-responsive">
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Timestamp</th>
+                <th>Admin ID</th>
+                <th>Voter ID</th>
+                <th>Action</th>
+                <th>Reason</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% if logs %}
+                {% for log in logs | reverse %}
+                <tr>
+                    <td>{{ log.timestamp }}</td>
+                    <td>{{ log.admin_id }}</td>
+                    <td>{{ log.voter_id }}</td>
+                    <td><span class="badge bg-warning text-dark">{{ log.action_type | replace('_', ' ') | title }}</span></td>
+                    <td>{{ log.reason }}</td>
+                </tr>
+                {% endfor %}
+            {% else %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No admin actions have been recorded yet.</td>
+                </tr>
+            {% endif %}
+        </tbody>
+    </table>
+</div>
+<div class="text-center mt-4">
+    <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary">← Back to Dashboard</a>
+</div>
+{% endblock %}

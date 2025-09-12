@@ -1,0 +1,12 @@
+{% extends 'layout.html' %}
+{% block content %}
+<h4 class="mb-3">Voter Login</h4>
+<form method="POST">
+    <div class="mb-3">
+        <label for="voter_id" class="form-label">Enter Your Voter ID</label>
+        <input type="text" class="form-control" id="voter_id" name="voter_id" required placeholder="e.g., BHR1234567">
+    </div>
+    <button type="submit" class="btn btn-primary">Verify Identity</button>
+    <a href="{{ url_for('index') }}" class="btn btn-link">Back to Home</a>
+</form>
+{% endblock %}
