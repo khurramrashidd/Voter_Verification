@@ -1,8 +1,9 @@
+import os
 from flask import Flask, render_template, request, redirect, url_for, flash, session
 import datetime
 
 app = Flask(__name__)
-app.secret_key = 'a-very-secure-and-random-secret-key-for-mvp'
+app.secret_key = os.environ.get("SECRET_KEY", "change-this-secret-key")
 
 # --- DUMMY DATABASE ---
 users_db = [
